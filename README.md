@@ -17,15 +17,42 @@ Slang is normalised before stop-word removal and stemming because the Sastrawi s
 
 ## Results
 
-Section 5 of the notebook prints, for every labelling (star rating, InSet, SentiWords-ID) and every feature method (Term Presence, Bag-of-Words, TF-IDF), the accuracy on a 70/30 hold-out and the accuracy, precision, recall and F1 of the positive class in 5-fold cross-validation.
+All numbers come from one scrape of 1,000 reviews. By star rating, 40.8% of the reviews are negative and 59.2% positive; InSet labels 23.5% of them positive and SentiWords-ID 60.4%. The positive class is `pos`.
 
-In the original scrape about **91% of the reviews were negative** by star rating, so a classifier that always answers "negative" already reaches about 91% accuracy. Read the positive-class F1 rather than accuracy.
+**Reference values.** A classifier that always answers "positive" scores accuracy 0.592, precision 0.592, recall 1.000 and F1 0.744 against the star-rating label. Results should be read against these values, not against 0.5.
 
-A results table will be added here after the notebook has been re-run with the corrected preprocessing order.
+5-fold cross-validation (SVMSMOTE on the training folds), positive class, scored against the star-rating label:
+
+| Trained on | Features | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Star rating | Term Presence | 0.829 | 0.862 | 0.848 | 0.854 |
+| Star rating | Bag-of-Words | 0.823 | 0.848 | 0.855 | 0.851 |
+| Star rating | TF-IDF | 0.857 | 0.921 | 0.831 | **0.873** |
+| SentiWords-ID | Term Presence | 0.678 | 0.736 | 0.714 | 0.724 |
+| SentiWords-ID | Bag-of-Words | 0.679 | 0.734 | 0.719 | 0.726 |
+| SentiWords-ID | TF-IDF | 0.708 | 0.770 | 0.723 | 0.746 |
+| InSet | Term Presence | 0.581 | 0.825 | 0.372 | 0.512 |
+| InSet | Bag-of-Words | 0.587 | 0.822 | 0.387 | 0.525 |
+| InSet | TF-IDF | 0.582 | 0.920 | 0.323 | 0.478 |
+
+70/30 hold-out (300 test reviews), accuracy only:
+
+| Trained on | Term Presence | Bag-of-Words | TF-IDF |
+|---|---|---|---|
+| Star rating | 80.3% | 81.3% | 81.7% |
+| SentiWords-ID | 69.0% | 70.3% | 71.7% |
+| InSet | 52.3% | 54.7% | 52.7% |
+
+What this shows:
+
+* **Models trained on the star rating clearly beat the always-positive reference** (accuracy 0.82-0.86 against 0.59; best F1 0.873 against 0.744). TF-IDF gives the highest precision (0.92) and F1.
+* **SentiWords-ID labels carry some signal but not enough to replace the rating.** Accuracy is 9 to 12 points above the reference, but F1 (0.72-0.75) is no better than always answering "positive".
+* **InSet labels do worse than the reference.** Accuracy (0.58-0.59 in cross-validation, 52-55% in the hold-out) is at or below 0.592. Precision is high (0.82-0.92) but recall is low (0.32-0.39): InSet marks only 23.5% of the reviews as positive against 59.2% by rating, so a model trained on it misses most positive reviews.
+* The 70/30 hold-out has only 300 test reviews, so its accuracies carry an uncertainty of a few points; the cross-validation figures are more stable. Both rank the three labellings the same way.
 
 ## Limitations
 
-* **Small, non-random sample.** 1,000 reviews sorted by Google Play's "most relevant" ranking, from one scrape. A new scrape returns different reviews.
+* **Small, non-random sample.** 1,000 reviews sorted by Google Play's "most relevant" ranking, from one scrape. A new scrape returns different reviews. An earlier scrape of the same app was about 91% negative by star rating, the one reported here is 59% positive, so scores from different scrapes are not comparable.
 * **Rating as ground truth.** A 3-star review counts as negative, and a rating does not always match the tone of the text.
 * **Lexicon labels are an approximation.** They are scored on the stemmed text and evaluated against the star rating, which is not the same thing as sentiment.
 * **Imbalanced classes.** Oversampling (SVMSMOTE) is used only in cross-validation, not in the 70/30 hold-out.
