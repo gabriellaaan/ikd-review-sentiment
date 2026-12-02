@@ -33,17 +33,19 @@ A results table will be added here after the notebook has been re-run with the c
 
 ## Data and lexicons
 
-The repository does not contain the scraped reviews or the lexicons. Reviewer names and profile-picture URLs are dropped before the data is saved. To reproduce the analysis, run the scraping section yourself (or set `USE_SAVED_SCRAPE = True` to reuse a `ktpdigital.xlsx` from an earlier run) and put these four files in the working directory (they are read by their file names):
+The repository contains neither the scraped reviews nor the lexicons. Reviewer names and profile-picture URLs are dropped before the data is saved. To reproduce the analysis, run the scraping section yourself (or set `USE_SAVED_SCRAPE = True` to reuse a `ktpdigital.xlsx` from an earlier run).
+
+The notebook clones [onpilot/sentimen-bahasa](https://github.com/onpilot/sentimen-bahasa) at run time and copies four files from it into the working directory:
 
 * `_json_colloquial-indonesian-lexicon.txt` (Colloquial Indonesian Lexicon, Salsabila et al.)
 * `_json_inset-neg.txt` and `_json_inset-pos.txt` (InSet lexicon, Koto and Rahmaningtyas, 2017)
 * `_json_sentiwords_id.txt` (SentiWords-ID, see references)
 
-Check each lexicon's license before redistributing it.
+The lexicons remain under the licenses of their original authors and are not redistributed here.
 
 ## Running it
 
-Open `notebooks/ikd_review_sentiment_analysis.ipynb` in Google Colab, upload the four lexicon files, and run the cells in order. For a local run: `pip install -r requirements.txt`, start Jupyter, and keep the lexicon files next to the notebook.
+Open `notebooks/ikd_review_sentiment_analysis.ipynb` in Google Colab and run the cells in order; the lexicon files are fetched by the notebook. For a local run: `pip install -r requirements.txt` and start Jupyter (git must be installed for the lexicon download).
 
 ## Repository structure
 
