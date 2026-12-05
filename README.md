@@ -2,7 +2,16 @@
 
 Scrapes Google Play reviews of the *Identitas Kependudukan Digital* (IKD) app, preprocesses the Indonesian text, labels every review with its star rating and with two Indonesian sentiment lexicons, and compares how well a linear SVM learns each labelling under three feature representations.
 
-## Pipeline
+## Notebooks
+
+| Notebook | Question | Status |
+|---|---|---|
+| `ikd_review_sentiment_analysis.ipynb` | Baseline: can lexicon labels (InSet, SentiWords-ID) stand in for star ratings? | done |
+| `02_complaint_topics_and_trends.ipynb` | What do users complain about, and how do ratings and complaints change by month and app version? | code ready, results to be added |
+
+The notebooks share the preprocessing module in `src/preprocessing.py`. The baseline notebook keeps its own inline copy so that it stays self-contained.
+
+## Baseline pipeline
 
 | Step | What happens |
 |---|---|
@@ -78,7 +87,10 @@ Open `notebooks/ikd_review_sentiment_analysis.ipynb` in Google Colab and run the
 
 ```
 notebooks/
-  ikd_review_sentiment_analysis.ipynb   scraping, preprocessing, labelling, classification, evaluation
+  ikd_review_sentiment_analysis.ipynb   baseline: scraping, labelling, classification, evaluation
+  02_complaint_topics_and_trends.ipynb  complaint topics, monthly and per-version trends
+src/
+  preprocessing.py                      shared text preprocessing and PII masking
 requirements.txt
 ```
 
