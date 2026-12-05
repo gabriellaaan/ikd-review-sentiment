@@ -1,0 +1,15 @@
+# Scraped data and lexicon files (not redistributed here)
+*.xlsx
+*.csv
+_json_*.txt
+
+# NLTK data and Python / Jupyter files
+nltk_data/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local environments
+.env
+.venv/
+venv/
