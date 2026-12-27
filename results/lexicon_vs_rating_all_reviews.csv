@@ -1,0 +1,3 @@
+lexicon,reviews,share_pos_lexicon_%,share_pos_rating_%,agreement_%,kappa
+InSet,10000,37.0,84.1,48.6,0.126
+SentiWords-ID,10000,56.3,84.1,63.8,0.207
