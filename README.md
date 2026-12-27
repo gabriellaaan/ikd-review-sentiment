@@ -7,7 +7,8 @@ Scrapes Google Play reviews of the *Identitas Kependudukan Digital* (IKD) app, p
 | Notebook | Question | Status |
 |---|---|---|
 | `ikd_review_sentiment_analysis.ipynb` | Baseline: can lexicon labels (InSet, SentiWords-ID) stand in for star ratings? | done |
-| `02_complaint_topics_and_trends.ipynb` | What do users complain about, and how do ratings and complaints change by month and app version? | code ready, results to be added |
+| `02_complaint_topics_and_trends.ipynb` | What do users complain about, and how do ratings and complaints change by month and app version? | done |
+| `03_label_validity.ipynb` | Do star ratings and lexicon labels agree with a human reading of the text? (manually labelled sample) | code ready, needs manual labels |
 
 The notebooks share the preprocessing module in `src/preprocessing.py`. The baseline notebook keeps its own inline copy so that it stays self-contained.
 
@@ -24,7 +25,7 @@ The notebooks share the preprocessing module in `src/preprocessing.py`. The base
 
 Slang is normalised before stop-word removal and stemming because the Sastrawi stop-word list and stemmer only recognise standard Indonesian.
 
-## Results
+## Baseline results
 
 All numbers come from one scrape of 1,000 reviews. By star rating, 40.8% of the reviews are negative and 59.2% positive; InSet labels 23.5% of them positive and SentiWords-ID 60.4%. The positive class is `pos`.
 
@@ -59,7 +60,55 @@ What this shows:
 * **InSet labels do worse than the reference.** Accuracy (0.58-0.59 in cross-validation, 52-55% in the hold-out) is at or below 0.592. Precision is high (0.82-0.92) but recall is low (0.32-0.39): InSet marks only 23.5% of the reviews as positive against 59.2% by rating, so a model trained on it misses most positive reviews.
 * The 70/30 hold-out has only 300 test reviews, so its accuracies carry an uncertainty of a few points; the cross-validation figures are more stable. Both rank the three labellings the same way.
 
-## Limitations
+## Complaint topics and trends (notebook 02)
+
+**Data.** The 10,000 newest Google Play reviews, from 2 September to 4 December 2026 (December covers four days only). By star rating, 77.4% are five-star and 12.8% are complaints (1-2 stars; 1,280 reviews); 3.1% are three-star. Only the aggregated tables in `results/` are published, not the reviews.
+
+**The baseline sample is not representative.** The baseline notebook's 1,000 reviews were sorted by relevance and were 41% negative (three stars counted as negative). In this newest-first sample only 15.9% are negative by the same definition. The two samples differ in sort order and in scrape date, so the gap cannot be attributed to one cause, but the baseline's class balance does not describe the app's reviews as a whole.
+
+**Over time and across versions, little changes.**
+
+* Monthly mean rating stays between 4.34 and 4.42, and the complaint share between 12.1% and 13.5%.
+* Six app versions have at least 30 reviews. The four large ones (1,400 to 2,900 reviews each) have complaint shares of 8.8% to 10.6%, differences of about the size of the sampling noise. Version 2.0.6 shows 19.2%, but on 125 reviews. There is no evidence that any version is worse than another. Versions overlap in time, so this is not a before/after comparison.
+* **Reviews without an app version (9.9%) complain far more:** 36.2% are complaints against 10.2% for reviews that have a version. The per-version tables leave this group out, so they understate the overall complaint share of 12.8%.
+
+**What users complain about.** Twelve keyword-based categories cover 76.9% of the complaints; a complaint can fall in several. Approximate shares of complaints (read from the chart):
+
+| Category | Share |
+|---|---|
+| In-person steps (office visit, officer, QR scan) | about 21% |
+| Activation and registration | about 20% |
+| Login, PIN and OTP | about 19% |
+| ID data and documents | about 17% |
+| Hard to use | about 14% |
+| Install and device compatibility | about 14% |
+| Face verification | about 11% |
+| Update and version | about 11% |
+| General dissatisfaction | about 8-9% |
+| Errors and crashes | about 5% |
+| Slow performance | about 4% |
+| Server and network | about 2% |
+
+* In this keyword view, complaints are mostly about **process requirements** (an "online" app that still needs an office visit or QR scan, activation, login and PIN) and much less about technical failure (crashes about 5%, server and network about 2%).
+* The in-person-steps category is the steadiest: 21-22% of complaints in every month.
+* Across versions, only one difference is larger than sampling noise: in-person steps are 11% of the complaints of version 2.0.10 and 25% of those of version 2.1.1. The other category shares differ by amounts that a few hundred complaints per version can produce.
+
+**Topic model (NMF, 6 topics).** Labels are my reading of each topic's top words and example reviews.
+
+| Topic | Share of complaints |
+|---|---|
+| Online app, but registration still needs an office visit or QR scan | 29.9% |
+| General dissatisfaction and abuse | 19.6% |
+| Cannot open the app or log in | 16.9% |
+| Forced updates ("asks for an update all the time") | 15.8% |
+| Install and device compatibility | 11.5% |
+| Forgot PIN, no reset option | 6.3% |
+
+**Developer replies.** The scraped data contains no developer replies (reply rate 0% in every rating group). Whether the developer replies on Google Play at all was not checked.
+
+**Limits of this analysis.** Three months of reviews cannot show long-term trends. The categories are keywords, not a trained classifier, and were refined once after reading unmatched complaints. Many reviews are in regional slang or are abusive. The rating is not a clean label: among 15 unmatched complaints, two read as praise ("terbaik dan praktis", "sangat puas"). Notebook 03 measures this with a manually labelled sample.
+
+## Limitations (baseline)
 
 * **Small, non-random sample.** 1,000 reviews sorted by Google Play's "most relevant" ranking, from one scrape. A new scrape returns different reviews. An earlier scrape of the same app was about 91% negative by star rating, the one reported here is 59% positive, so scores from different scrapes are not comparable.
 * **Rating as ground truth.** A 3-star review counts as negative, and a rating does not always match the tone of the text.
@@ -89,6 +138,8 @@ Open `notebooks/ikd_review_sentiment_analysis.ipynb` in Google Colab and run the
 notebooks/
   ikd_review_sentiment_analysis.ipynb   baseline: scraping, labelling, classification, evaluation
   02_complaint_topics_and_trends.ipynb  complaint topics, monthly and per-version trends
+  03_label_validity.ipynb               rating and lexicon labels against a manually labelled sample
+results/                                aggregated tables from notebooks 02 and 03 (no review text)
 src/
   preprocessing.py                      shared text preprocessing and PII masking
 requirements.txt
